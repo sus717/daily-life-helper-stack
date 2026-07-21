@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.life.helper.mapper.UserMapper">
+
+    <insert id="insert" parameterType="User" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO life_user (username, password, nickname, status)
+        VALUES (#{username}, #{password}, #{nickname}, #{status})
+    </insert>
+
+    <update id="update" parameterType="User">
+        UPDATE life_user
+        <set>
+            <if test="username != null">username = #{username},</if>
+            <if test="nickname != null">nickname = #{nickname},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <update id="updatePassword">
+        UPDATE life_user SET password = #{password} WHERE id = #{id}
+    </update>
+
+    <select id="selectByUsername" resultType="User">
+        SELECT id, username, password, nickname, status, create_time AS createTime, update_time AS updateTime
+        FROM life_user WHERE username = #{username} AND status = 1
+    </select>
+
+    <select id="selectById" resultType="User">
+        SELECT id, username, password, nickname, status, create_time AS createTime, update_time AS updateTime
+        FROM life_user WHERE id = #{id} AND status = 1
+    </select>
+
+    <delete id="deleteAllUserData">
+        DELETE FROM life_todo WHERE user_id = #{userId};
+        DELETE FROM life_bill WHERE user_id = #{userId};
+        DELETE FROM life_budget WHERE user_id = #{userId};
+        DELETE FROM life_collect WHERE user_id = #{userId};
+        DELETE FROM life_countdown WHERE user_id = #{userId};
+        DELETE FROM life_recurring_task WHERE user_id = #{userId};
+        DELETE FROM life_expiring WHERE user_id = #{userId};
+        DELETE FROM life_medical_exam WHERE user_id = #{userId};
+        DELETE FROM life_medical_record WHERE user_id = #{userId};
+        DELETE FROM health_checkin_record WHERE user_id = #{userId};
+        DELETE FROM health_checkin_item WHERE user_id = #{userId};
+    </delete>
+
+    <delete id="deleteById">
+        DELETE FROM life_user WHERE id = #{id}
+    </delete>
+
+</mapper>

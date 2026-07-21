@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.life.helper.mapper.TodoMapper">
+
+    <insert id="insert" parameterType="Todo" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO life_todo (user_id, content, deadline, quadrant, is_finish, create_time)
+        VALUES (#{userId}, #{content}, #{deadline}, #{quadrant}, #{isFinish}, NOW())
+    </insert>
+
+    <update id="update" parameterType="Todo">
+        UPDATE life_todo
+        <set>
+            <if test="content != null">content = #{content},</if>
+            <if test="deadline != null">deadline = #{deadline},</if>
+            <if test="quadrant != null">quadrant = #{quadrant},</if>
+            <if test="isFinish != null">is_finish = #{isFinish},</if>
+        </set>
+        WHERE id = #{id} AND user_id = #{userId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM life_todo WHERE id = #{id} AND user_id = #{userId}
+    </delete>
+
+    <select id="selectById" resultType="Todo">
+        SELECT id, user_id AS userId, content, deadline, quadrant, is_finish AS isFinish, create_time AS createTime
+        FROM life_todo WHERE id = #{id} AND user_id = #{userId}
+    </select>
+
+    <select id="selectList" resultType="Todo">
+        SELECT id, user_id AS userId, content, deadline, quadrant, is_finish AS isFinish, create_time AS createTime
+        FROM life_todo
+        <where>
+            AND user_id = #{userId}
+            <if test="isFinish != null">AND is_finish = #{isFinish}</if>
+            <if test="quadrant != null">AND quadrant = #{quadrant}</if>
+            <if test="startDate != null">AND deadline &gt;= #{startDate}</if>
+            <if test="endDate != null">AND deadline &lt;= #{endDate}</if>
+        </where>
+        ORDER BY is_finish ASC, create_time ASC
+    </select>
+
+    <select id="selectToday" resultType="Todo">
+        SELECT id, user_id AS userId, content, deadline, quadrant, is_finish AS isFinish, create_time AS createTime
+        FROM life_todo
+        WHERE user_id = #{userId} AND DATE(deadline) = DATE(#{today})
+        ORDER BY is_finish ASC, create_time ASC
+    </select>
+
+    <select id="selectWeek" resultType="Todo">
+        SELECT id, user_id AS userId, content, deadline, quadrant, is_finish AS isFinish, create_time AS createTime
+        FROM life_todo
+        WHERE user_id = #{userId} AND DATE(deadline) BETWEEN DATE(#{weekStart}) AND DATE(#{weekEnd})
+        ORDER BY is_finish ASC, create_time ASC
+    </select>
+
+    <select id="selectByQuadrant" resultType="Todo">
+        SELECT id, user_id AS userId, content, deadline, quadrant, is_finish AS isFinish, create_time AS createTime
+        FROM life_todo
+        WHERE user_id = #{userId} AND quadrant = #{quadrant}
+        ORDER BY is_finish ASC, create_time ASC
+    </select>
+
+    <select id="selectNullQuadrant" resultType="Todo">
+        SELECT id, user_id AS userId, content, deadline, quadrant, is_finish AS isFinish, create_time AS createTime
+        FROM life_todo
+        WHERE user_id = #{userId} AND quadrant IS NULL
+        ORDER BY is_finish ASC, create_time ASC
+    </select>
+
+    <select id="countTotal" resultType="int">
+        SELECT COUNT(*) FROM life_todo WHERE user_id = #{userId} AND quadrant IS NOT NULL
+    </select>
+
+    <select id="countFinished" resultType="int">
+        SELECT COUNT(*) FROM life_todo WHERE user_id = #{userId} AND is_finish = 1 AND quadrant IS NOT NULL
+    </select>
+
+    <select id="countByQuadrant" resultType="int">
+        SELECT COUNT(*) FROM life_todo WHERE user_id = #{userId} AND quadrant = #{quadrant}
+    </select>
+
+    <update id="updateFinishStatus">
+        UPDATE life_todo SET is_finish = #{isFinish} WHERE id = #{id} AND user_id = #{userId}
+    </update>
+
+    <delete id="deleteFinished">
+        DELETE FROM life_todo WHERE user_id = #{userId} AND is_finish = 1 AND quadrant IS NOT NULL
+    </delete>
+
+</mapper>

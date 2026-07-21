@@ -1,0 +1,29 @@
+USE daily_life_helper;
+
+CREATE TABLE IF NOT EXISTS life_medical_exam (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(100) NOT NULL,
+    exam_date DATE NOT NULL,
+    hospital VARCHAR(100) DEFAULT NULL,
+    summary VARCHAR(500) DEFAULT NULL,
+    follow_up_date DATE DEFAULT NULL,
+    file_path VARCHAR(500) DEFAULT NULL,
+    file_name VARCHAR(200) DEFAULT NULL,
+    file_type VARCHAR(50) DEFAULT NULL,
+    create_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    update_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    KEY idx_exam_date (exam_date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS life_medical_record (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    diagnosis VARCHAR(100) NOT NULL,
+    visit_date DATE NOT NULL,
+    hospital VARCHAR(100) DEFAULT NULL,
+    doctor VARCHAR(50) DEFAULT NULL,
+    treatment VARCHAR(500) DEFAULT NULL,
+    follow_up_date DATE DEFAULT NULL,
+    create_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    update_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    KEY idx_visit_date (visit_date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

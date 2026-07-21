@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.life.helper.mapper.CountdownMapper">
+
+    <select id="listAll" resultType="Countdown">
+        SELECT id, user_id AS userId, name, target_date AS targetDate, type, remark, 
+               create_time AS createTime, update_time AS updateTime
+        FROM life_countdown
+        WHERE user_id = #{userId}
+        ORDER BY target_date ASC
+    </select>
+
+    <select id="getById" resultType="Countdown">
+        SELECT id, user_id AS userId, name, target_date AS targetDate, type, remark, 
+               create_time AS createTime, update_time AS updateTime
+        FROM life_countdown WHERE id = #{id} AND user_id = #{userId}
+    </select>
+
+    <insert id="insert" parameterType="Countdown" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO life_countdown (user_id, name, target_date, type, remark, create_time)
+        VALUES (#{userId}, #{name}, #{targetDate}, #{type}, #{remark}, NOW())
+    </insert>
+
+    <update id="update" parameterType="Countdown">
+        UPDATE life_countdown
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="targetDate != null">target_date = #{targetDate},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </set>
+        WHERE id = #{id} AND user_id = #{userId}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM life_countdown WHERE id = #{id} AND user_id = #{userId}
+    </delete>
+
+</mapper>

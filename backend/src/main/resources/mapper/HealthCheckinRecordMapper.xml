@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.life.helper.mapper.HealthCheckinRecordMapper">
+
+    <insert id="insert" parameterType="com.life.helper.entity.HealthCheckinRecord">
+        INSERT INTO health_checkin_record (user_id, checkin_date, item_id, item_name, checked)
+        VALUES (#{userId}, #{checkinDate}, #{itemId}, #{itemName}, #{checked})
+    </insert>
+
+    <update id="update" parameterType="com.life.helper.entity.HealthCheckinRecord">
+        UPDATE health_checkin_record
+        SET checked = #{checked}
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectByItemAndDate" resultType="com.life.helper.entity.HealthCheckinRecord">
+        SELECT * FROM health_checkin_record 
+        WHERE user_id = #{userId} AND item_id = #{itemId} AND checkin_date = #{checkinDate}
+    </select>
+
+    <select id="selectByDate" resultType="com.life.helper.entity.HealthCheckinRecord">
+        SELECT * FROM health_checkin_record 
+        WHERE user_id = #{userId} AND checkin_date = #{checkinDate}
+    </select>
+
+    <select id="selectByMonth" resultType="com.life.helper.entity.HealthCheckinRecord">
+        SELECT * FROM health_checkin_record 
+        WHERE user_id = #{userId} 
+        AND YEAR(checkin_date) = #{year} AND MONTH(checkin_date) = #{month}
+        ORDER BY checkin_date
+    </select>
+
+    <select id="selectRecentDays" resultType="com.life.helper.entity.HealthCheckinRecord">
+        SELECT * FROM health_checkin_record 
+        WHERE user_id = #{userId} 
+        AND checkin_date >= DATE_SUB(CURDATE(), INTERVAL #{days} DAY)
+        ORDER BY checkin_date DESC
+    </select>
+
+    <delete id="deleteByItemId">
+        DELETE FROM health_checkin_record WHERE item_id = #{itemId}
+    </delete>
+
+</mapper>

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.life.helper.mapper.ExpiringMapper">
+
+    <insert id="insert" parameterType="Expiring" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO life_expiring (user_id, name, category_id, expire_date, remark)
+        VALUES (#{userId}, #{name}, #{categoryId}, #{expireDate}, #{remark})
+    </insert>
+
+    <update id="update" parameterType="Expiring">
+        UPDATE life_expiring
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="expireDate != null">expire_date = #{expireDate},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </set>
+        WHERE id = #{id} AND user_id = #{userId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM life_expiring WHERE id = #{id} AND user_id = #{userId}
+    </delete>
+
+    <select id="selectById" resultType="Expiring">
+        SELECT e.id, e.user_id AS userId, e.name, e.category_id AS categoryId, e.expire_date AS expireDate,
+               e.remark, e.create_time AS createTime, c.name AS categoryName
+        FROM life_expiring e
+                 LEFT JOIN life_category c ON e.category_id = c.id
+        WHERE e.id = #{id} AND e.user_id = #{userId}
+    </select>
+
+    <select id="selectList" resultType="Expiring">
+        SELECT e.id, e.user_id AS userId, e.name, e.category_id AS categoryId, e.expire_date AS expireDate,
+        e.remark, e.create_time AS createTime, c.name AS categoryName
+        FROM life_expiring e
+        LEFT JOIN life_category c ON e.category_id = c.id
+        <where>
+            AND e.user_id = #{userId}
+            <if test="categoryId != null">
+                AND e.category_id = #{categoryId}
+            </if>
+        </where>
+        ORDER BY e.expire_date ASC
+    </select>
+
+    <select id="selectExpiringSoon" resultType="Expiring">
+        SELECT e.id, e.user_id AS userId, e.name, e.category_id AS categoryId, e.expire_date AS expireDate,
+               e.remark, e.create_time AS createTime, c.name AS categoryName
+        FROM life_expiring e
+                 LEFT JOIN life_category c ON e.category_id = c.id
+        WHERE e.user_id = #{userId} AND e.expire_date BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL #{days} DAY)
+        ORDER BY e.expire_date ASC
+    </select>
+
+    <select id="selectExpired" resultType="Expiring">
+        SELECT e.id, e.user_id AS userId, e.name, e.category_id AS categoryId, e.expire_date AS expireDate,
+               e.remark, e.create_time AS createTime, c.name AS categoryName
+        FROM life_expiring e
+                 LEFT JOIN life_category c ON e.category_id = c.id
+        WHERE e.user_id = #{userId} AND e.expire_date &lt; CURDATE()
+        ORDER BY e.expire_date DESC
+    </select>
+
+    <select id="selectStats" resultType="map">
+        SELECT
+            COUNT(*) AS total,
+            SUM(CASE WHEN expire_date BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 3 DAY) THEN 1 ELSE 0 END) AS warningCount,
+            SUM(CASE WHEN expire_date &lt; CURDATE() THEN 1 ELSE 0 END) AS expiredCount
+        FROM life_expiring
+        WHERE user_id = #{userId}
+    </select>
+
+    <delete id="deleteExpired">
+        DELETE FROM life_expiring WHERE user_id = #{userId} AND expire_date &lt; CURDATE()
+    </delete>
+
+    <select id="countUrgent" resultType="int">
+        SELECT COUNT(*) FROM life_expiring WHERE user_id = #{userId} AND expire_date BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL #{days} DAY)
+    </select>
+
+</mapper>

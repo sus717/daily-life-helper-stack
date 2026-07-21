@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.life.helper.mapper.MedicalExamMapper">
+
+    <select id="listAll" resultType="MedicalExam">
+        SELECT id, user_id AS userId, title, exam_date AS examDate, hospital, summary, 
+               follow_up_date AS followUpDate, file_path AS filePath, 
+               file_name AS fileName, file_type AS fileType,
+               create_time AS createTime, update_time AS updateTime
+        FROM life_medical_exam
+        WHERE user_id = #{userId}
+        ORDER BY exam_date DESC
+    </select>
+
+    <select id="getById" resultType="MedicalExam">
+        SELECT id, user_id AS userId, title, exam_date AS examDate, hospital, summary, 
+               follow_up_date AS followUpDate, file_path AS filePath, 
+               file_name AS fileName, file_type AS fileType,
+               create_time AS createTime, update_time AS updateTime
+        FROM life_medical_exam WHERE id = #{id} AND user_id = #{userId}
+    </select>
+
+    <insert id="insert" parameterType="MedicalExam" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO life_medical_exam (user_id, title, exam_date, hospital, summary, follow_up_date, 
+                                       file_path, file_name, file_type, create_time)
+        VALUES (#{userId}, #{title}, #{examDate}, #{hospital}, #{summary}, #{followUpDate}, 
+                #{filePath}, #{fileName}, #{fileType}, NOW())
+    </insert>
+
+    <update id="update" parameterType="MedicalExam">
+        UPDATE life_medical_exam
+        <set>
+            <if test="title != null">title = #{title},</if>
+            <if test="examDate != null">exam_date = #{examDate},</if>
+            <if test="hospital != null">hospital = #{hospital},</if>
+            <if test="summary != null">summary = #{summary},</if>
+            <if test="followUpDate != null">follow_up_date = #{followUpDate},</if>
+            <if test="filePath != null">file_path = #{filePath},</if>
+            <if test="fileName != null">file_name = #{fileName},</if>
+            <if test="fileType != null">file_type = #{fileType},</if>
+        </set>
+        WHERE id = #{id} AND user_id = #{userId}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM life_medical_exam WHERE id = #{id} AND user_id = #{userId}
+    </delete>
+
+</mapper>

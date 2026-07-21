@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.life.helper.mapper.PeriodRecordMapper">
+
+    <select id="listAll" resultType="PeriodRecord">
+        SELECT id, user_id AS userId, start_date AS startDate, end_date AS endDate, 
+               pain_level AS painLevel, remark,
+               create_time AS createTime, update_time AS updateTime
+        FROM life_period_record
+        WHERE user_id = #{userId}
+        ORDER BY start_date DESC
+    </select>
+
+    <select id="getById" resultType="PeriodRecord">
+        SELECT id, user_id AS userId, start_date AS startDate, end_date AS endDate, 
+               pain_level AS painLevel, remark,
+               create_time AS createTime, update_time AS updateTime
+        FROM life_period_record WHERE id = #{id} AND user_id = #{userId}
+    </select>
+
+    <insert id="insert" parameterType="PeriodRecord" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO life_period_record (user_id, start_date, end_date, pain_level, remark, create_time)
+        VALUES (#{userId}, #{startDate}, #{endDate}, #{painLevel}, #{remark}, NOW())
+    </insert>
+
+    <update id="update" parameterType="PeriodRecord">
+        UPDATE life_period_record
+        <set>
+            <if test="startDate != null">start_date = #{startDate},</if>
+            <if test="endDate != null">end_date = #{endDate},</if>
+            <if test="painLevel != null">pain_level = #{painLevel},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </set>
+        WHERE id = #{id} AND user_id = #{userId}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM life_period_record WHERE id = #{id} AND user_id = #{userId}
+    </delete>
+
+</mapper>

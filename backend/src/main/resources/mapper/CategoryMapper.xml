@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.life.helper.mapper.CategoryMapper">
+
+    <insert id="insert" parameterType="Category" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO life_category (user_id, module, parent_id, name, sort_order, is_default)
+        VALUES (#{userId}, #{moduleType}, #{parentId}, #{name}, #{sortOrder}, #{isSystem})
+    </insert>
+
+    <update id="update" parameterType="Category">
+        UPDATE life_category
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="sortOrder != null">sort_order = #{sortOrder},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM life_category WHERE id = #{id}
+    </delete>
+
+    <select id="selectById" resultType="Category">
+        SELECT id, user_id AS userId, module AS moduleType, parent_id AS parentId, name, sort_order AS sortOrder, 
+               is_default AS isSystem, create_time AS createTime
+        FROM life_category WHERE id = #{id}
+    </select>
+
+    <select id="selectByModuleType" resultType="Category">
+        SELECT c.id, c.user_id AS userId, c.module AS moduleType, c.parent_id AS parentId, c.name, 
+               c.sort_order AS sortOrder, c.is_default AS isSystem, c.create_time AS createTime,
+               p.name AS parentName
+        FROM life_category c
+        LEFT JOIN life_category p ON c.parent_id = p.id
+        WHERE c.module = #{moduleType} AND (c.user_id = #{userId} OR c.user_id IS NULL)
+        ORDER BY c.sort_order ASC
+    </select>
+
+    <select id="selectParentCategories" resultType="Category">
+        SELECT id, user_id AS userId, module AS moduleType, parent_id AS parentId, name, sort_order AS sortOrder, 
+               is_default AS isSystem, create_time AS createTime
+        FROM life_category
+        WHERE module = #{moduleType} AND parent_id IS NULL AND (user_id = #{userId} OR user_id IS NULL)
+        ORDER BY sort_order ASC
+    </select>
+
+    <select id="selectChildCategories" resultType="Category">
+        SELECT id, user_id AS userId, module AS moduleType, parent_id AS parentId, name, sort_order AS sortOrder, 
+               is_default AS isSystem, create_time AS createTime
+        FROM life_category
+        WHERE parent_id = #{parentId} AND (user_id = #{userId} OR user_id IS NULL)
+        ORDER BY sort_order ASC
+    </select>
+
+    <select id="selectChildIds" resultType="java.lang.Long">
+        SELECT id FROM life_category WHERE parent_id = #{parentId}
+    </select>
+
+    <select id="selectByName" resultType="Category">
+        SELECT id, user_id AS userId, module AS moduleType, parent_id AS parentId, name, sort_order AS sortOrder, 
+               is_default AS isSystem, create_time AS createTime
+        FROM life_category
+        WHERE module = #{moduleType} AND name = #{name} AND (user_id = #{userId} OR user_id IS NULL)
+    </select>
+
+</mapper>

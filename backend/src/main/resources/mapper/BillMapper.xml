@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.life.helper.mapper.BillMapper">
+
+    <insert id="insert" parameterType="Bill" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO life_bill (user_id, money, type, category_id, remark, create_time)
+        VALUES (#{userId}, #{money}, #{type}, #{categoryId}, #{remark}, #{createTime})
+    </insert>
+
+    <update id="update" parameterType="Bill">
+        UPDATE life_bill
+        <set>
+            <if test="money != null">money = #{money},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+        </set>
+        WHERE id = #{id} AND user_id = #{userId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM life_bill WHERE id = #{id} AND user_id = #{userId}
+    </delete>
+
+    <select id="selectById" resultType="Bill">
+        SELECT b.id, b.user_id AS userId, b.money, b.type, b.category_id AS categoryId, b.remark, b.create_time AS createTime,
+               pc.name AS parentCategoryName, c.name AS categoryName
+        FROM life_bill b
+        LEFT JOIN life_category c ON b.category_id = c.id
+        LEFT JOIN life_category pc ON c.parent_id = pc.id
+        WHERE b.id = #{id} AND b.user_id = #{userId}
+    </select>
+
+    <select id="selectList" resultType="Bill">
+        SELECT b.id, b.user_id AS userId, b.money, b.type, b.category_id AS categoryId, b.remark, b.create_time AS createTime,
+               pc.name AS parentCategoryName, c.name AS categoryName
+        FROM life_bill b
+        LEFT JOIN life_category c ON b.category_id = c.id
+        LEFT JOIN life_category pc ON c.parent_id = pc.id
+        <where>
+            AND b.user_id = #{userId}
+            <if test="type != null and type != ''">
+                AND b.type = #{type}
+            </if>
+            <if test="categoryId != null">
+                AND b.category_id = #{categoryId}
+            </if>
+            <if test="parentCategoryId != null">
+                AND c.parent_id = #{parentCategoryId}
+            </if>
+            <if test="startDate != null">
+                AND b.create_time &gt;= #{startDate}
+            </if>
+            <if test="endDate != null">
+                AND b.create_time &lt;= #{endDate}
+            </if>
+        </where>
+        ORDER BY b.create_time DESC
+    </select>
+
+    <select id="selectMonthlyIncome" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(money), 0) FROM life_bill
+        WHERE user_id = #{userId} AND type = '收入'
+        <if test="startDate != null">AND create_time &gt;= #{startDate}</if>
+        <if test="endDate != null">AND create_time &lt;= #{endDate}</if>
+    </select>
+
+    <select id="selectMonthlyExpense" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(money), 0) FROM life_bill
+        WHERE user_id = #{userId} AND type = '支出'
+        <if test="startDate != null">AND create_time &gt;= #{startDate}</if>
+        <if test="endDate != null">AND create_time &lt;= #{endDate}</if>
+    </select>
+
+    <select id="selectIncomeByParentCategory" resultType="java.util.Map">
+        SELECT pc.name AS name, SUM(b.money) AS value, pc.id AS id
+        FROM life_bill b
+        LEFT JOIN life_category c ON b.category_id = c.id
+        LEFT JOIN life_category pc ON c.parent_id = pc.id
+        WHERE b.user_id = #{userId} AND b.type = '收入'
+        <if test="startDate != null">AND b.create_time &gt;= #{startDate}</if>
+        <if test="endDate != null">AND b.create_time &lt;= #{endDate}</if>
+        GROUP BY pc.id, pc.name
+        ORDER BY value DESC
+    </select>
+
+    <select id="selectExpenseByParentCategory" resultType="java.util.Map">
+        SELECT pc.name AS name, SUM(b.money) AS value, pc.id AS id
+        FROM life_bill b
+        LEFT JOIN life_category c ON b.category_id = c.id
+        LEFT JOIN life_category pc ON c.parent_id = pc.id
+        WHERE b.user_id = #{userId} AND b.type = '支出'
+        <if test="startDate != null">AND b.create_time &gt;= #{startDate}</if>
+        <if test="endDate != null">AND b.create_time &lt;= #{endDate}</if>
+        GROUP BY pc.id, pc.name
+        ORDER BY value DESC
+    </select>
+
+    <select id="selectIncomeByCategory" resultType="java.util.Map">
+        SELECT c.name AS name, SUM(b.money) AS value, c.id AS id
+        FROM life_bill b
+        LEFT JOIN life_category c ON b.category_id = c.id
+        WHERE b.user_id = #{userId} AND b.type = '收入' AND c.parent_id = #{parentId}
+        <if test="startDate != null">AND b.create_time &gt;= #{startDate}</if>
+        <if test="endDate != null">AND b.create_time &lt;= #{endDate}</if>
+        GROUP BY c.id, c.name
+        ORDER BY value DESC
+    </select>
+
+    <select id="selectExpenseByCategory" resultType="java.util.Map">
+        SELECT c.name AS name, SUM(b.money) AS value, c.id AS id
+        FROM life_bill b
+        LEFT JOIN life_category c ON b.category_id = c.id
+        WHERE b.user_id = #{userId} AND b.type = '支出' AND c.parent_id = #{parentId}
+        <if test="startDate != null">AND b.create_time &gt;= #{startDate}</if>
+        <if test="endDate != null">AND b.create_time &lt;= #{endDate}</if>
+        GROUP BY c.id, c.name
+        ORDER BY value DESC
+    </select>
+
+    <delete id="deleteByMonth">
+        DELETE FROM life_bill
+        WHERE user_id = #{userId} AND create_time &gt;= #{startDate} AND create_time &lt;= #{endDate}
+    </delete>
+
+    <delete id="deleteBatch">
+        DELETE FROM life_bill
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        AND user_id = #{userId}
+    </delete>
+
+</mapper>

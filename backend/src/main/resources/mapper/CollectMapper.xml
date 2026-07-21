@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.life.helper.mapper.CollectMapper">
+
+    <insert id="insert" parameterType="Collect" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO life_collect (user_id, title, url, description, category_id, source, is_top, create_time)
+        VALUES (#{userId}, #{title}, #{url}, #{description}, #{categoryId}, #{source}, #{isTop}, NOW())
+    </insert>
+
+    <update id="update" parameterType="Collect">
+        UPDATE life_collect
+        <set>
+            <if test="title != null">title = #{title},</if>
+            <if test="url != null">url = #{url},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="source != null">source = #{source},</if>
+            <if test="isTop != null">is_top = #{isTop},</if>
+        </set>
+        WHERE id = #{id} AND user_id = #{userId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM life_collect WHERE id = #{id} AND user_id = #{userId}
+    </delete>
+
+    <select id="selectById" resultType="Collect">
+        SELECT c.id, c.user_id AS userId, c.title, c.url, c.description, c.category_id AS categoryId, 
+               cat.name AS categoryName, c.source, c.is_top AS isTop, c.create_time AS createTime
+        FROM life_collect c
+        LEFT JOIN life_category cat ON c.category_id = cat.id
+        WHERE c.id = #{id} AND c.user_id = #{userId}
+    </select>
+
+    <select id="selectList" resultType="Collect">
+        SELECT c.id, c.user_id AS userId, c.title, c.url, c.description, c.category_id AS categoryId, 
+               cat.name AS categoryName, c.source, c.is_top AS isTop, c.create_time AS createTime
+        FROM life_collect c
+        LEFT JOIN life_category cat ON c.category_id = cat.id
+        <where>
+            AND c.user_id = #{userId}
+            <if test="categoryId != null">AND c.category_id = #{categoryId}</if>
+            <if test="keyword != null and keyword != ''">AND (c.title LIKE CONCAT('%', #{keyword}, '%') OR c.description LIKE CONCAT('%', #{keyword}, '%'))</if>
+        </where>
+        ORDER BY c.is_top DESC, c.create_time DESC
+    </select>
+
+    <select id="selectAll" resultType="Collect">
+        SELECT c.id, c.user_id AS userId, c.title, c.url, c.description, c.category_id AS categoryId, 
+               cat.name AS categoryName, c.source, c.is_top AS isTop, c.create_time AS createTime
+        FROM life_collect c
+        LEFT JOIN life_category cat ON c.category_id = cat.id
+        WHERE c.user_id = #{userId}
+        ORDER BY c.is_top DESC, c.create_time DESC
+    </select>
+
+    <select id="countByCategory" resultType="java.util.Map">
+        SELECT cat.name AS name, cat.id AS id, COUNT(c.id) AS count
+        FROM life_category cat
+        LEFT JOIN life_collect c ON cat.id = c.category_id
+        WHERE cat.module = 'collect' AND c.user_id = #{userId}
+        GROUP BY cat.id, cat.name
+        ORDER BY count DESC
+    </select>
+
+    <delete id="deleteByCategoryId">
+        DELETE FROM life_collect WHERE category_id = #{categoryId} AND user_id = #{userId}
+    </delete>
+
+    <delete id="deleteBatch">
+        DELETE FROM life_collect
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        AND user_id = #{userId}
+    </delete>
+
+</mapper>

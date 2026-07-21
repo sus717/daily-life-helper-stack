@@ -1,0 +1,22 @@
+# 依赖与构建产物
+node_modules/
+dist/
+target/
+*.class
+*.iml
+
+# 本地环境（保留 .env.production 用于生产构建）
+.env
+.env.local
+.env.*.local
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+
+# WorkBuddy 项目数据
+.workbuddy/

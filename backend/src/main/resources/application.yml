@@ -1,0 +1,29 @@
+server:
+  # 容器内端口；Oracle 实例上由 Nginx 反代，这里保持 8082 即可
+  port: ${SERVER_PORT:8082}
+
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 数据库连接串，部署时通过环境变量覆盖
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3306/daily_life_helper?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowMultiQueries=true}
+    username: ${SPRING_DATASOURCE_USERNAME:root}
+    password: ${SPRING_DATASOURCE_PASSWORD:160717}
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 50MB
+      max-request-size: 50MB
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.life.helper.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    # 生产环境可关闭全量 SQL 日志，这里保留便于排查
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# 跨域配置：部署时通过环境变量注入前端真实域名（如 http://<公网IP>）
+# 不传则放行所有来源（开发/临时可用，生产建议填具体域名）
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:*}

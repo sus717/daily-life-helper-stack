@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.life.helper.mapper.BudgetMapper">
+
+    <insert id="insert" parameterType="Budget" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO life_budget (user_id, amount, period, category_id, start_date, end_date, used_amount)
+        VALUES (#{userId}, #{amount}, #{period}, #{categoryId}, #{startDate}, #{endDate}, #{usedAmount})
+    </insert>
+
+    <update id="update" parameterType="Budget">
+        UPDATE life_budget
+        <set>
+            <if test="amount != null">amount = #{amount},</if>
+            <if test="period != null">period = #{period},</if>
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="startDate != null">start_date = #{startDate},</if>
+            <if test="endDate != null">end_date = #{endDate},</if>
+            <if test="usedAmount != null">used_amount = #{usedAmount},</if>
+        </set>
+        WHERE id = #{id} AND user_id = #{userId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM life_budget WHERE id = #{id} AND user_id = #{userId}
+    </delete>
+
+    <select id="selectById" resultType="Budget">
+        SELECT id, user_id AS userId, amount, period, category_id AS categoryId, start_date AS startDate,
+               end_date AS endDate, used_amount AS usedAmount, create_time AS createTime
+        FROM life_budget WHERE id = #{id} AND user_id = #{userId}
+    </select>
+
+    <select id="selectMonthlyBudget" resultType="Budget">
+        SELECT id, user_id AS userId, amount, period, category_id AS categoryId, start_date AS startDate,
+               end_date AS endDate, used_amount AS usedAmount, create_time AS createTime
+        FROM life_budget WHERE user_id = #{userId} AND period = 'month' AND YEAR(start_date) = #{year} AND MONTH(start_date) = #{month}
+    </select>
+
+    <select id="selectWeeklyBudget" resultType="Budget">
+        SELECT id, user_id AS userId, amount, period, category_id AS categoryId, start_date AS startDate,
+               end_date AS endDate, used_amount AS usedAmount, create_time AS createTime
+        FROM life_budget WHERE user_id = #{userId} AND period = 'week' AND start_date = #{weekStart}
+    </select>
+
+    <select id="selectYearlyBudget" resultType="Budget">
+        SELECT id, user_id AS userId, amount, period, category_id AS categoryId, start_date AS startDate,
+               end_date AS endDate, used_amount AS usedAmount, create_time AS createTime
+        FROM life_budget WHERE user_id = #{userId} AND period = 'year' AND YEAR(start_date) = #{year}
+    </select>
+
+    <select id="selectAll" resultType="Budget">
+        SELECT id, user_id AS userId, amount, period, category_id AS categoryId, start_date AS startDate,
+               end_date AS endDate, used_amount AS usedAmount, create_time AS createTime
+        FROM life_budget WHERE user_id = #{userId} ORDER BY period ASC, start_date DESC
+    </select>
+
+    <select id="selectCurrentBudget" resultType="Budget">
+        SELECT id, user_id AS userId, amount, period, category_id AS categoryId, start_date AS startDate,
+               end_date AS endDate, used_amount AS usedAmount, create_time AS createTime
+        FROM life_budget
+        WHERE user_id = #{userId} AND period = #{period}
+        <if test="period == 'month'">
+            AND YEAR(start_date) = YEAR(CURDATE()) AND MONTH(start_date) = MONTH(CURDATE())
+        </if>
+        <if test="period == 'week'">
+            AND start_date = DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) DAY)
+        </if>
+        <if test="period == 'year'">
+            AND YEAR(start_date) = YEAR(CURDATE())
+        </if>
+    </select>
+
+    <select id="selectList" resultType="Budget">
+        SELECT id, user_id AS userId, amount, period, category_id AS categoryId, start_date AS startDate,
+               end_date AS endDate, used_amount AS usedAmount, create_time AS createTime
+        FROM life_budget WHERE user_id = #{userId} ORDER BY start_date DESC
+    </select>
+
+    <select id="selectStats" resultType="Budget">
+        SELECT id, user_id AS userId, amount, period, category_id AS categoryId, start_date AS startDate,
+               end_date AS endDate, used_amount AS usedAmount, create_time AS createTime
+        FROM life_budget
+        WHERE user_id = #{userId} AND period = 'month' AND YEAR(start_date) = YEAR(CURDATE()) AND MONTH(start_date) = MONTH(CURDATE())
+    </select>
+
+    <update id="updateUsedAmount">
+        UPDATE life_budget SET used_amount = #{usedAmount} WHERE id = #{id} AND user_id = #{userId}
+    </update>
+
+</mapper>

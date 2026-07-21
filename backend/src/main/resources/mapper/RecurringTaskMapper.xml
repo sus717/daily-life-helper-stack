@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.life.helper.mapper.RecurringTaskMapper">
+
+    <select id="listAll" resultType="RecurringTask">
+        SELECT id, user_id AS userId, name, period, next_date AS nextDate, last_executed AS lastExecuted, 
+               is_active AS isActive, create_time AS createTime, update_time AS updateTime
+        FROM life_recurring_task
+        WHERE user_id = #{userId}
+        ORDER BY next_date ASC
+    </select>
+
+    <select id="getById" resultType="RecurringTask">
+        SELECT id, user_id AS userId, name, period, next_date AS nextDate, last_executed AS lastExecuted, 
+               is_active AS isActive, create_time AS createTime, update_time AS updateTime
+        FROM life_recurring_task WHERE id = #{id} AND user_id = #{userId}
+    </select>
+
+    <insert id="insert" parameterType="RecurringTask" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO life_recurring_task (user_id, name, period, next_date, is_active, create_time)
+        VALUES (#{userId}, #{name}, #{period}, #{nextDate}, #{isActive}, NOW())
+    </insert>
+
+    <update id="update" parameterType="RecurringTask">
+        UPDATE life_recurring_task
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="period != null">period = #{period},</if>
+            <if test="nextDate != null">next_date = #{nextDate},</if>
+            <if test="isActive != null">is_active = #{isActive},</if>
+        </set>
+        WHERE id = #{id} AND user_id = #{userId}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM life_recurring_task WHERE id = #{id} AND user_id = #{userId}
+    </delete>
+
+    <update id="markExecuted">
+        UPDATE life_recurring_task 
+        SET last_executed = CURDATE(), next_date = #{nextDate} 
+        WHERE id = #{id} AND user_id = #{userId}
+    </update>
+
+</mapper>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.life.helper.mapper.MedicalRecordMapper">
+
+    <select id="listAll" resultType="MedicalRecord">
+        SELECT id, user_id AS userId, diagnosis, visit_date AS visitDate, hospital, doctor, 
+               treatment, follow_up_date AS followUpDate,
+               create_time AS createTime, update_time AS updateTime
+        FROM life_medical_record
+        WHERE user_id = #{userId}
+        ORDER BY visit_date DESC
+    </select>
+
+    <select id="getById" resultType="MedicalRecord">
+        SELECT id, user_id AS userId, diagnosis, visit_date AS visitDate, hospital, doctor, 
+               treatment, follow_up_date AS followUpDate,
+               create_time AS createTime, update_time AS updateTime
+        FROM life_medical_record WHERE id = #{id} AND user_id = #{userId}
+    </select>
+
+    <insert id="insert" parameterType="MedicalRecord" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO life_medical_record (user_id, diagnosis, visit_date, hospital, doctor, treatment, 
+                                         follow_up_date, create_time)
+        VALUES (#{userId}, #{diagnosis}, #{visitDate}, #{hospital}, #{doctor}, #{treatment}, 
+                #{followUpDate}, NOW())
+    </insert>
+
+    <update id="update" parameterType="MedicalRecord">
+        UPDATE life_medical_record
+        <set>
+            <if test="diagnosis != null">diagnosis = #{diagnosis},</if>
+            <if test="visitDate != null">visit_date = #{visitDate},</if>
+            <if test="hospital != null">hospital = #{hospital},</if>
+            <if test="doctor != null">doctor = #{doctor},</if>
+            <if test="treatment != null">treatment = #{treatment},</if>
+            <if test="followUpDate != null">follow_up_date = #{followUpDate},</if>
+        </set>
+        WHERE id = #{id} AND user_id = #{userId}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM life_medical_record WHERE id = #{id} AND user_id = #{userId}
+    </delete>
+
+</mapper>
