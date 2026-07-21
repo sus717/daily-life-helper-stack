@@ -17,7 +17,7 @@ docker-compose.yml    编排 db / backend / web 三个服务
 
 ### 1. 准备 Oracle 实例
 - 注册 Oracle Cloud Free Tier（需双币信用卡验证），创建一台 **Ampere A1 (ARM)** 实例（如 2 OCPU / 12GB，永久免费额度内）。
-- 在 OCI 控制台「虚拟云网络 → 安全列表」放通入站规则：**TCP 80、443、22**（否则外部访问不到 80 端口）。
+- 在 OCI 控制台「虚拟云网络 → 安全列表」放通入站规则：**TCP 8088、22**（web 已映射到宿主机 8088，放通后外部才能访问）。
 - 实例系统选 Ubuntu 22.04 或 Oracle Linux。
 
 ### 2. 实例内安装 Docker
@@ -42,13 +42,16 @@ docker compose up -d --build
 ```
 
 ### 4. 访问
-浏览器打开 `http://<实例公网IP>` 即可。
+浏览器打开 `http://<实例公网IP>:8088` 即可（web 映射到宿主机 8088 端口）。
 默认账号：`admin` / `123456`（或 `user` / `123456`）。
+
+> 本地 Docker Desktop 部署时，访问地址为 `http://localhost:8088`（无需放通云端口）。
+> 若本机 8088 也被占用，改 `docker-compose.yml` 里 web 的 `"8088:80"` 为其他空闲端口即可。
 
 ## 工作原理
 - `db`：MySQL 8 容器，首次启动自动建库并执行 `sql/init.sql`（含种子用户）。
 - `backend`：Spring Boot 容器，监听 8082，连 `db` 服务。
-- `web`：Nginx 容器，监听 80，托管前端静态文件，并把 `/api/*` 反代到 `backend:8082`。
+- `web`：Nginx 容器，宿主机映射 8088、容器内监听 80，托管前端静态文件，并把 `/api/*` 反代到 `backend:8082`。
 
 ## 常用运维
 ```bash

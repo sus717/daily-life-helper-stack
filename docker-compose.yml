@@ -51,7 +51,10 @@ services:
     depends_on:
       - backend
     ports:
-      - "80:80"
+      # 宿主机访问端口改为 8088，错开 test-deploy 的 nginx(80)
+      # 容器内部依旧监听 80，无需改动 Nginx/Dockerfile
+      # 本地访问：http://localhost:8088
+      - "8088:80"
 
 volumes:
   db-data:
